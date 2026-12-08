@@ -1,0 +1,385 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f7f4">
+<title>Piano 30 · 钢琴基本功训练</title>
+<style>
+:root {
+  --bg:#f7f7f4; --card:#fff; --ink:#252820;
+  --muted:#85877e; --green:#64866a; --line:#e9e9e2;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+main{max-width:760px;margin:auto;padding:28px 18px 60px}
+header{margin-bottom:24px}
+.eyebrow{color:var(--green);font-size:12px;font-weight:700;letter-spacing:2px}
+h1{font-size:30px;margin:8px 0}
+.sub{color:var(--muted);font-size:14px}
+.card{
+  background:var(--card);border:1px solid var(--line);
+  border-radius:16px;padding:20px;margin-bottom:16px;
+}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h2{font-size:18px;margin:0 0 14px}
+h3{font-size:15px;margin:0 0 7px}
+small,.muted{color:var(--muted)}
+select,input,button{
+  font:inherit;border-radius:9px;padding:10px;
+}
+select,input{
+  border:1px solid var(--line);background:white;color:var(--ink);
+}
+button{border:0;cursor:pointer;font-weight:600}
+.primary{background:var(--green);color:white}
+.secondary{background:#edf1eb;color:var(--green)}
+.progress{
+  height:9px;background:#ededeb;border-radius:20px;
+  overflow:hidden;margin:12px 0;
+}
+.bar{height:100%;background:var(--green);width:0;transition:.2s}
+.task{
+  padding:16px 0;border-top:1px solid var(--line);
+  display:flex;gap:12px;align-items:flex-start;
+}
+.task input{width:21px;height:21px;accent-color:var(--green);flex-shrink:0}
+.task-content{flex:1}
+.task p{font-size:13px;line-height:1.7;color:#64665f;margin:6px 0}
+.pass{
+  background:#f0f4ef;padding:10px 12px;border-radius:9px;
+  color:#4f7655;font-size:12px;line-height:1.6;
+}
+.time{font-size:12px;color:var(--green);font-weight:700}
+.metronome{text-align:center}
+.bpm{font-size:48px;font-weight:750;margin:10px}
+.controls{display:flex;justify-content:center;gap:10px;align-items:center}
+.controls button{min-width:65px}
+#beat{
+  width:15px;height:15px;border-radius:50%;
+  background:#ddd;margin:16px auto;
+}
+#beat.active{background:var(--green);box-shadow:0 0 0 9px #64866a22}
+input[type=range]{width:100%;accent-color:var(--green)}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px}
+@media(max-width:480px){
+  h1{font-size:25px}
+  .card{padding:16px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="eyebrow">PIANO 30 · DAILY PRACTICE</div>
+  <h1>钢琴基本功训练</h1>
+  <div class="sub">每天30分钟，从手指灵活性和节拍开始。</div>
+</header>
+
+<section class="card">
+  <div class="row">
+    <h2>今日训练</h2>
+    <select id="daySelect" aria-label="选择训练日"></select>
+  </div>
+  <div class="row">
+    <span class="muted" id="weekTitle">第一周 · 建立基础</span>
+    <strong id="count">0 / 4 项</strong>
+  </div>
+  <div class="progress"><div class="bar" id="progress"></div></div>
+  <div class="row">
+    <span class="muted">本日完成时间</span>
+    <strong id="minutes">0 / 30 分钟</strong>
+  </div>
+</section>
+
+<section class="card">
+  <h2 id="focusTitle">本周训练重点</h2>
+  <p class="muted" id="focusDesc" style="font-size:13px;line-height:1.8"></p>
+  <div id="tasks"></div>
+</section>
+
+<section class="card metronome">
+  <div class="eyebrow">METRONOME</div>
+  <h2 style="margin-top:8px">节拍器</h2>
+  <div class="bpm" id="bpmText">60</div>
+  <div class="muted">BPM · 每分钟节拍数</div>
+  <input id="bpmRange" type="range" min="40" max="160" value="60">
+  <div class="row" style="margin:8px 0 16px">
+    <button class="secondary" id="slower">－ 5</button>
+    <button class="secondary" id="faster">＋ 5</button>
+  </div>
+  <div class="row" style="justify-content:center;gap:8px">
+    <label class="muted">拍号</label>
+    <select id="beatsPerBar">
+      <option value="4">4/4</option>
+      <option value="3">3/4</option>
+      <option value="2">2/4</option>
+    </select>
+  </div>
+  <div id="beat"></div>
+  <button class="primary" id="toggleMetro" style="width:100%">开始节拍器</button>
+  <p class="muted" style="font-size:12px;margin-top:12px">
+    每小节第一拍为重拍。点击开始后跟随节奏弹奏。
+  </p>
+</section>
+
+<section class="card">
+  <h2>30天训练进度</h2>
+  <div class="row">
+    <strong id="totalDays">0 / 30 天</strong>
+    <span class="muted" id="totalMinutes">0 / 900 分钟</span>
+  </div>
+  <div class="progress"><div class="bar" id="monthProgress"></div></div>
+  <div class="muted" style="font-size:12px">
+    完成当天全部任务，即记为训练完成。
+  </div>
+</section>
+
+<footer>
+  Piano 30 · 每天进步一点点<br>
+  练习时保持手腕放松，不要为了速度而用力。
+</footer>
+</main>
+
+<script>
+const weeks = [
+  {
+    title:"第一周 · 建立基础",
+    focus:"熟悉五指位置，建立独立控制能力。从60 BPM开始，先追求准确、均匀。",
+    finger:"右手和左手分别练习 C-D-E-F-G，再反向 G-F-E-D-C。",
+    combo:"依次练习 1-2-3-4-5 和 5-4-3-2-1。每个手指轻轻抬起、落下。",
+    rhythm:"60 BPM，跟着节拍器弹四分音符。每拍按一个音。",
+    pass:"左右手各完成5轮，音符清晰、力度均匀；节拍连续32拍不丢拍。"
+  },
+  {
+    title:"第二周 · 手指独立",
+    focus:"加强手指独立性，开始练习八分音符。速度保持舒适。",
+    finger:"练习 1-3-2-4-3-5 指法组合，左右手分别进行。",
+    combo:"练习 C-E-D-F-E-G，再反向演奏，注意手指不能僵硬。",
+    rhythm:"60-70 BPM。先四分音符，再练每拍两个八分音符。",
+    pass:"左右手各完成5轮组合，无错音；八分音符连续16拍均匀。"
+  },
+  {
+    title:"第三周 · 节奏与协调",
+    focus:"开始结合左右手，认识强弱拍，并保持稳定速度。",
+    finger:"练习五指交替组合，逐渐提高动作的连贯性。",
+    combo:"左右手交替弹奏五指音阶，熟悉双手切换。",
+    rhythm:"70 BPM，练习四分音符和八分音符交替，注意第一拍重音。",
+    pass:"左右手切换不慌乱；连续16拍节奏稳定，没有明显抢拍或拖拍。"
+  },
+  {
+    title:"第四周 · 综合控制",
+    focus:"巩固前面学过的内容，尝试在不同速度下保持稳定。",
+    finger:"连续练习五指上行、下行以及手指组合。",
+    combo:"双手交替练习，熟练后尝试简单的同时落键。",
+    rhythm:"70-80 BPM，练习四分音符、八分音符和强弱拍。",
+    pass:"两只手均能独立完成练习；综合节奏连续32拍稳定、准确。"
+  }
+];
+
+const variations = [
+  "重点练习慢速、准确的动作。",
+  "重点练习手指抬起和落下的独立控制。",
+  "重点练习相邻手指之间的切换。",
+  "重点练习上行和下行的均匀程度。",
+  "重点练习左右手分别完成相同动作。",
+  "重点练习动作连贯性，不要停顿。",
+  "本周复习：重新测试本周所有练习。"
+];
+
+const state = JSON.parse(localStorage.getItem("piano30") || "{}");
+let day = Number(localStorage.getItem("piano30day") || 1);
+day = Math.max(1,Math.min(30,day));
+const select = document.getElementById("daySelect");
+
+for(let i=1;i<=30;i++){
+  const option=document.createElement("option");
+  option.value=i;
+  option.textContent=`第 ${i} 天`;
+  select.appendChild(option);
+}
+select.value=day;
+
+const taskTimes=[3,12,10,5];
+let currentTasks=[];
+
+function makeTasks(){
+  const week=Math.floor((day-1)/7);
+  const w=weeks[week];
+  const variation=variations[(day-1)%7];
+
+  currentTasks=[
+    {
+      name:"手指热身",
+      time:3,
+      method:"双手自然放在琴键上，五指轻轻抬起再落下。先单手，再双手。不要耸肩或压腕。",
+      standard:"每只手完成2轮，动作轻松，手腕没有明显紧张。"
+    },
+    {
+      name:"手指独立性与灵活性",
+      time:12,
+      method:day%7===0
+        ? "复习本周所有五指练习，分别用左右手演奏。"
+        : w.finger+" "+w.combo+" "+variation,
+      standard:w.pass
+    },
+    {
+      name:"节拍器练习",
+      time:10,
+      method:w.rhythm+" 每次先听4拍，再开始弹奏。弹错后减速重来。",
+      standard:w.pass+" 不要为了跟上节拍而加大手指力度。"
+    },
+    {
+      name:"综合复习",
+      time:5,
+      method:"把今天的手指练习和节拍练习结合起来。先右手，再左手，最后尝试双手交替。",
+      standard:"能够完整完成一轮，不明显停顿；保持自然呼吸和放松姿势。"
+    }
+  ];
+}
+
+function render(){
+  const week=Math.floor((day-1)/7);
+  const w=weeks[week];
+  makeTasks();
+  select.value=day;
+  document.getElementById("weekTitle").textContent=w.title;
+  document.getElementById("focusTitle").textContent="本周训练重点";
+  document.getElementById("focusDesc").textContent=w.focus;
+
+  const container=document.getElementById("tasks");
+  container.innerHTML="";
+  const checks=state[day]||[];
+
+  currentTasks.forEach((task,i)=>{
+    const div=document.createElement("div");
+    div.className="task";
+    const check=document.createElement("input");
+    check.type="checkbox";
+    check.checked=!!checks[i];
+    check.setAttribute("aria-label",task.name+"完成");
+    check.addEventListener("change",()=>{
+      const arr=state[day]||[];
+      arr[i]=check.checked;
+      state[day]=arr;
+      save();
+      update();
+    });
+
+    const content=document.createElement("div");
+    content.className="task-content";
+    const title=document.createElement("h3");
+    title.textContent=task.name;
+    const time=document.createElement("div");
+    time.className="time";
+    time.textContent=task.time+" 分钟";
+    const method=document.createElement("p");
+    method.textContent="练习方法："+task.method;
+    const standard=document.createElement("div");
+    standard.className="pass";
+    standard.textContent="合格标准："+task.standard;
+
+    content.append(title,time,method,standard);
+    div.append(check,content);
+    container.append(div);
+  });
+  update();
+}
+
+function save(){
+  localStorage.setItem("piano30",JSON.stringify(state));
+  localStorage.setItem("piano30day",day);
+}
+
+function update(){
+  const checks=state[day]||[];
+  const done=checks.filter(Boolean).length;
+  const mins=checks.reduce((sum,v,i)=>sum+(v?taskTimes[i]:0),0);
+  document.getElementById("count").textContent=done+" / 4 项";
+  document.getElementById("minutes").textContent=mins+" / 30 分钟";
+  document.getElementById("progress").style.width=(done/4*100)+"%";
+
+  let completed=0;
+  for(let i=1;i<=30;i++){
+    if((state[i]||[]).length===4 && state[i].every(Boolean))completed++;
+  }
+  document.getElementById("totalDays").textContent=completed+" / 30 天";
+  document.getElementById("totalMinutes").textContent=(completed*30)+" / 900 分钟";
+  document.getElementById("monthProgress").style.width=(completed/30*100)+"%";
+}
+
+select.addEventListener("change",e=>{
+  day=Number(e.target.value);
+  save();
+  render();
+});
+
+/* 节拍器 */
+let audio=null, timer=null, beatNumber=0;
+const bpmRange=document.getElementById("bpmRange");
+const bpmText=document.getElementById("bpmText");
+const beatLight=document.getElementById("beat");
+const metroButton=document.getElementById("toggleMetro");
+
+function setBpm(v){
+  bpmRange.value=Math.max(40,Math.min(160,v));
+  bpmText.textContent=bpmRange.value;
+  if(timer)startMetro();
+}
+bpmRange.addEventListener("input",e=>setBpm(Number(e.target.value)));
+document.getElementById("slower").onclick=()=>setBpm(Number(bpmRange.value)-5);
+document.getElementById("faster").onclick=()=>setBpm(Number(bpmRange.value)+5);
+
+function tick(){
+  const total=Number(document.getElementById("beatsPerBar").value);
+  const strong=beatNumber%total===0;
+  const now=audio.currentTime;
+  const oscillator=audio.createOscillator();
+  const gain=audio.createGain();
+  oscillator.frequency.value=strong?1100:750;
+  gain.gain.setValueAtTime(0.0001,now);
+  gain.gain.exponentialRampToValueAtTime(0.35,now+0.005);
+  gain.gain.exponentialRampToValueAtTime(0.0001,now+0.08);
+  oscillator.connect(gain);
+  gain.connect(audio.destination);
+  oscillator.start(now);
+  oscillator.stop(now+0.09);
+
+  beatLight.classList.add("active");
+  setTimeout(()=>beatLight.classList.remove("active"),100);
+  beatNumber++;
+}
+
+function stopMetro(){
+  clearInterval(timer);
+  timer=null;
+  metroButton.textContent="开始节拍器";
+  beatLight.classList.remove("active");
+}
+
+function startMetro(){
+  if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();
+  audio.resume();
+  clearInterval(timer);
+  beatNumber=0;
+  tick();
+  timer=setInterval(tick,60000/Number(bpmRange.value));
+  metroButton.textContent="停止节拍器";
+}
+
+metroButton.addEventListener("click",()=>{
+  if(timer)stopMetro();
+  else startMetro();
+});
+document.getElementById("beatsPerBar").addEventListener("change",()=>{
+  beatNumber=0;
+});
+
+render();
+</script>
+</body>
+</html>
